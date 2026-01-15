@@ -6,10 +6,7 @@ export function Sidebar({ isOpen, onClose }) {
 
   return (
     <aside className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
-      <button className={`sidebar-close ${isMacOS ? 'mac' : ''}`} onClick={onClose}>
-        ←
-      </button>
-
+      <button onClick={onClose}>←</button>
       <nav className="sidebar-nav">
         <span className="menu-title">MENU</span>
 

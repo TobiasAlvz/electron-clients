@@ -10,7 +10,7 @@ export default function Layout() {
 
   return (
     <div className="layout">
-      <Sidebar isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen(false)} />
+      <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
       <div className="layout-content">
         <Header
