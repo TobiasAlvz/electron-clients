@@ -1,22 +1,33 @@
-import { Outlet } from 'react-router-dom'
-import { useState } from 'react'
+import { Outlet, useNavigate } from 'react-router-dom'
+import { useEffect } from 'react'
 
 import '../styles/layout.css'
 import { Header } from './Header'
 import { Sidebar } from './Sidebar'
 
 export default function Layout() {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true)
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!window.api) return
+
+    function handleNavigate() {
+      navigate('/create')
+    }
+
+    const unsubscribe = window.api.onNewCustomer(handleNavigate)
+
+    return () => {
+      unsubscribe()
+    }
+  }, [navigate])
 
   return (
     <div className="layout">
-      <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+      <Sidebar />
 
       <div className="layout-content">
-        <Header
-          isSidebarOpen={isSidebarOpen}
-          onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
-        />
+        <Header />
 
         <main className="layout-main">
           <Outlet />

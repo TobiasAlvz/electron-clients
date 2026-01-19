@@ -1,12 +1,8 @@
 import { LinkContent } from './link'
-import '../styles/sidebar.css'
 
-export function Sidebar({ isOpen, onClose }) {
-  const isMacOS = navigator.platform.toUpperCase().includes('MAC')
-
+export function Sidebar() {
   return (
-    <aside className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
-      <button onClick={onClose}>←</button>
+    <aside className="sidebar">
       <nav className="sidebar-nav">
         <span className="menu-title">MENU</span>
 
