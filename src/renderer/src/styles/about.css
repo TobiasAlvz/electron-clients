@@ -1,0 +1,21 @@
+.about-container {
+  padding: 32px;
+  color: #ffffff;
+}
+
+.about-title {
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.about-text {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.about-loading,
+.about-error {
+  padding: 32px;
+  font-size: 18px;
+}

@@ -3,6 +3,20 @@ const path = require('node:path')
 
 let tray = null
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function getTrayIcon() {
   // DEV
   if (!app.isPackaged) {
@@ -12,6 +26,12 @@ function getTrayIcon() {
   // BUILD
   return path.join(process.resourcesPath, 'resources', 'icon.ico')
 }
+
+
+
+
+
+
 
 function createTray(window) {
   if (tray) return tray

@@ -1,5 +1,4 @@
 import { ipcMain } from 'electron'
-
 // Handle
 ipcMain.handle('fetch-users', () => {
   console.log('BUSCANDO USUARIOS...')

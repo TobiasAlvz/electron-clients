@@ -1,10 +1,11 @@
 const { app, shell, BrowserWindow, ipcMain } = require('electron')
 const path = require('node:path')
 const { electronApp, optimizer, is } = require('@electron-toolkit/utils')
-// CORREÇÃO: Use path.join para garantir o caminho correto
 const { createTray } = require(path.join(__dirname, 'tray.js'))
 
 import './ipc'
+import './store'
+
 function createWindow() {
   const mainWindow = new BrowserWindow({
     width: 900,
@@ -21,6 +22,13 @@ function createWindow() {
 
   // TRAY
   createTray(mainWindow)
+
+
+  const { ipcMain, app } = require('electron')
+
+  ipcMain.handle('get-version-app', () => {
+    return app.getVersion()
+  })
 
   // macOS dock icon
   if (process.platform === 'darwin') {
