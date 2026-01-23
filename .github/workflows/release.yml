@@ -18,10 +18,10 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22.x'  # Usar string com '.x' é melhor
-          cache: 'npm'  # Adicionar cache para agilizar builds
+          node-version: '22.14.0' # Versão específica
+          cache: 'npm'
 
-      - name: Install system deps (Linux)
+      - name: Install Linux dependencies
         if: matrix.os == 'ubuntu-latest'
         run: |
           sudo apt-get update
@@ -29,18 +29,24 @@ jobs:
             libarchive-tools \
             rpm \
             fakeroot \
-            dpkg
-
-      - name: Install system deps (macOS)
-        if: matrix.os == 'macos-latest'
-        run: |
-          brew install dpkg
-          brew install rpm
+            dpkg \
+            libgtk-3-0 \
+            libnotify-dev \
+            libnss3 \
+            libxss1 \
+            libxtst6 \
+            xdg-utils \
+            libatspi2.0-0 \
+            libdrm2 \
+            libgbm1
 
       - name: Install dependencies
-        run: npm ci --legacy-peer-deps  # Adicionar flag se houver conflitos
+        run: |
+          npm config set ignore-engines true
+          npm ci
 
-      - name: Build & Release
+      - name: Build and publish
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Renomeado para GITHUB_TOKEN
-        run: npm run release
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npx electron-builder --publish always --${{ matrix.os == 'ubuntu-latest' && 'linux' || matrix.os == 'macos-latest' && 'mac' || 'win' }}
