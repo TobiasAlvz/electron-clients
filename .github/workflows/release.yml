@@ -18,8 +18,13 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22.14.0' # Versão específica
+          node-version: '22.x'
           cache: 'npm'
+
+      - name: Configure npm
+        run: |
+          npm config set ignore-engines true
+          npm config set legacy-peer-deps true
 
       - name: Install Linux dependencies
         if: matrix.os == 'ubuntu-latest'
@@ -38,15 +43,57 @@ jobs:
             xdg-utils \
             libatspi2.0-0 \
             libdrm2 \
-            libgbm1
+            libgbm1 \
+            python3 \
+            make \
+            g++
+
+      - name: Install macOS dependencies
+        if: matrix.os == 'macos-latest'
+        run: |
+          brew install dpkg
+          brew install rpm
+          brew install create-dmg
+          brew install python@3.11
+          brew install make
+
+      - name: Install Windows dependencies
+        if: matrix.os == 'windows-latest'
+        run: |
+          npm install -g windows-build-tools --vs2015
 
       - name: Install dependencies
         run: |
-          npm config set ignore-engines true
           npm ci
 
-      - name: Build and publish
+      - name: Rebuild native modules
+        run: |
+          npx electron-rebuild -v $(node -p "require('electron/package.json').version")
+
+      - name: Build app
+        run: |
+          npm run build
+
+      - name: Create release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          npx electron-builder --publish always --${{ matrix.os == 'ubuntu-latest' && 'linux' || matrix.os == 'macos-latest' && 'mac' || 'win' }}
+          # Configurar git
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+
+          # Determinar target baseado no OS
+          case "${{ matrix.os }}" in
+            ubuntu-latest)
+              TARGET="--linux"
+              ;;
+            macos-latest)
+              TARGET="--mac"
+              ;;
+            windows-latest)
+              TARGET="--win"
+              ;;
+          esac
+
+          echo "Building for $TARGET"
+          npx electron-builder $TARGET --publish always
